@@ -7,12 +7,15 @@ This fork supports Codex by using Codex's `config.toml` MCP configuration instea
 From this repository:
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ## 2. Start the listener in UEFN
 
 In UEFN, run `uefn_listener.py` from **Tools > Execute Python Script**.
+
+If your UEFN build does not expose that menu item, use the auto-start path below and reopen the project.
 
 The listener binds to `127.0.0.1` only and auto-selects a port in the `8765-8770` range. The status window shows the active port and whether the MCP server heartbeat is connected.
 
@@ -33,7 +36,7 @@ For this host, the expected checkout path is:
 D:\Code\tools\uefn-mcp-server
 ```
 
-After editing `config.toml`, restart Codex and verify with `/mcp`.
+After editing `config.toml`, restart Codex and verify with `codex mcp get uefn` or `/mcp`.
 
 ## Safety Defaults
 

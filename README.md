@@ -27,7 +27,7 @@ If you prefer to do it manually, follow steps 1-5 below.
 
 ### 2. Start the listener inside UEFN
 
-Use **Tools > Execute Python Script** in the UEFN menu bar, then select the `uefn_listener.py` file.
+Use **Tools > Execute Python Script** in the UEFN menu bar, then select the `uefn_listener.py` file. If your UEFN build does not expose that menu item, use the [auto-start](#auto-start-optional) setup instead.
 
 A **status window** will appear showing:
 - **Listener status** — green when running, red when stopped
@@ -40,10 +40,11 @@ You can safely close this window — the listener continues running in the backg
 
 ### 3. Install MCP SDK
 
-On your system (not inside UEFN):
+On your system (not inside UEFN), create a venv for the MCP server:
 
 ```bash
-pip install mcp
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### 4. Configure your MCP client
@@ -54,7 +55,7 @@ Copy `.codex/config.toml.example` into your user or trusted project Codex config
 
 ```toml
 [mcp_servers.uefn]
-command = "python"
+command = "D:\\Code\\tools\\uefn-mcp-server\\.venv\\Scripts\\python.exe"
 args = ["D:\\Code\\tools\\uefn-mcp-server\\mcp_server.py"]
 cwd = "D:\\Code\\tools\\uefn-mcp-server"
 startup_timeout_sec = 20

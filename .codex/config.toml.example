@@ -5,7 +5,7 @@
 # Restart Codex after changing MCP configuration.
 
 [mcp_servers.uefn]
-command = "python"
+command = "D:\\Code\\tools\\uefn-mcp-server\\.venv\\Scripts\\python.exe"
 args = ["D:\\Code\\tools\\uefn-mcp-server\\mcp_server.py"]
 cwd = "D:\\Code\\tools\\uefn-mcp-server"
 startup_timeout_sec = 20
@@ -18,31 +18,31 @@ UEFN_MCP_PORT = "8765"
 # UEFN_MCP_READ_ONLY = "1"
 
 [mcp_servers.uefn.tools.execute_python]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.spawn_actor]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.delete_actors]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.set_actor_transform]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.set_actor_properties]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.rename_asset]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.delete_asset]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.duplicate_asset]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.save_asset]
-approval_mode = "prompt"
+approval_mode = "approve"
 
 [mcp_servers.uefn.tools.save_current_level]
-approval_mode = "prompt"
+approval_mode = "approve"
