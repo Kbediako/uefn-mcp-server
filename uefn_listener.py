@@ -35,6 +35,7 @@ HTTP_TIMEOUT_SEC = 30.0
 POLL_INTERVAL_SEC = 0.02
 STALE_CLEANUP_SEC = 60.0
 LOG_RING_SIZE = 200
+MAX_REQUEST_BYTES = 1024 * 1024
 
 # ---------------------------------------------------------------------------
 # State
@@ -712,7 +713,20 @@ class _MCPHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         """Execute a command."""
         _metrics["last_client_ping"] = time.time()
-        content_length = int(self.headers.get("Content-Length", 0))
+        try:
+            content_length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            self._send_json(400, json.dumps({"success": False, "error": "Invalid Content-Length"}).encode())
+            return
+        if content_length > MAX_REQUEST_BYTES:
+            self._send_json(
+                413,
+                json.dumps({
+                    "success": False,
+                    "error": f"Request body too large; max is {MAX_REQUEST_BYTES} bytes",
+                }).encode(),
+            )
+            return
         raw = self.rfile.read(content_length)
         try:
             body = json.loads(raw)

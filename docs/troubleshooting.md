@@ -103,7 +103,7 @@ unreal.log("My message")
 
 ## MCP Server Issues
 
-### Claude Code doesn't show UEFN tools
+### Codex or Claude Code doesn't show UEFN tools
 
 **Cause:** `.mcp.json` not found or MCP server failed to start.
 
@@ -112,7 +112,9 @@ unreal.log("My message")
 2. Check the path to `mcp_server.py` is correct and absolute
 3. Verify `mcp` SDK is installed: `pip install mcp`
 4. Test the server manually: `python mcp_server.py` (should hang waiting for stdio)
-5. Restart Claude Code
+5. Restart your MCP client
+
+For Codex, verify the server is listed with `/mcp` and check that your `config.toml` path points at this checkout.
 
 ### "ModuleNotFoundError: No module named 'mcp'"
 

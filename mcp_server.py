@@ -1,21 +1,17 @@
 """MCP Server for UEFN Editor.
 
-External process that bridges Claude Code (stdio) to the UEFN HTTP listener.
+External process that bridges an MCP client (stdio) to the UEFN HTTP listener.
 Requires: pip install mcp
 
 Usage:
     python mcp_server.py
     python mcp_server.py --port 8765
 
-Claude Code config (~/.claude/settings.json or project .mcp.json):
-    {
-      "mcpServers": {
-        "uefn": {
-          "command": "python",
-          "args": ["/path/to/mcp_server.py"]
-        }
-      }
-    }
+Codex config (~/.codex/config.toml or project .codex/config.toml):
+    [mcp_servers.uefn]
+    command = "python"
+    args = ["/path/to/mcp_server.py"]
+    cwd = "/path/to/uefn-mcp-server"
 """
 
 import json
@@ -36,8 +32,49 @@ from mcp.server.fastmcp import FastMCP
 DEFAULT_PORT = int(os.environ.get("UEFN_MCP_PORT", "8765"))
 MAX_PORT = 8770
 REQUEST_TIMEOUT = 30.0
+PROJECT_MUTATING_COMMANDS = {
+    "execute_python",
+    "spawn_actor",
+    "delete_actors",
+    "set_actor_transform",
+    "set_actor_properties",
+    "rename_asset",
+    "delete_asset",
+    "duplicate_asset",
+    "save_asset",
+    "save_current_level",
+}
 
 _discovered_port: Optional[int] = None
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+READ_ONLY = _env_flag("UEFN_MCP_READ_ONLY")
+HEARTBEAT_ENABLED = not _env_flag("UEFN_MCP_DISABLE_HEARTBEAT")
+
+
+def _server_settings() -> dict:
+    return {
+        "read_only": READ_ONLY,
+        "default_port": DEFAULT_PORT,
+        "max_port": MAX_PORT,
+        "heartbeat_enabled": HEARTBEAT_ENABLED,
+        "project_mutating_commands": sorted(PROJECT_MUTATING_COMMANDS),
+    }
+
+
+def _enforce_command_allowed(command: str) -> None:
+    if READ_ONLY and command in PROJECT_MUTATING_COMMANDS:
+        raise PermissionError(
+            f"UEFN_MCP_READ_ONLY is enabled; refusing project-mutating command '{command}'. "
+            "Unset UEFN_MCP_READ_ONLY or set it to 0 when you intentionally want editor changes."
+        )
 
 # ---------------------------------------------------------------------------
 # Port discovery
@@ -100,6 +137,8 @@ def _send_command(command: str, params: Optional[dict] = None, timeout: float = 
         TimeoutError: Command timed out.
     """
     global _discovered_port
+
+    _enforce_command_allowed(command)
 
     port = _discover_port()
     url = f"http://127.0.0.1:{port}"
@@ -170,7 +209,8 @@ def _heartbeat_loop() -> None:
         time.sleep(_HEARTBEAT_INTERVAL)
 
 
-threading.Thread(target=_heartbeat_loop, daemon=True).start()
+if HEARTBEAT_ENABLED:
+    threading.Thread(target=_heartbeat_loop, daemon=True).start()
 
 
 # ---------------------------------------------------------------------------
@@ -182,9 +222,13 @@ mcp = FastMCP(
     instructions=(
         "MCP server for controlling UEFN (Unreal Editor for Fortnite). "
         "Provides tools to manage actors, assets, levels, and viewport in the UEFN editor. "
-        "The 'execute_python' tool is the most powerful — it runs arbitrary Python code "
-        "inside the editor with full access to the `unreal` module. "
-        "Use structured tools for common operations and execute_python for everything else.\n\n"
+        "Start with read-only discovery tools before making changes. "
+        "Project-mutating tools include execute_python, actor spawning/deletion/transform/property changes, "
+        "asset rename/delete/duplicate/save, and level save. "
+        "Only use those tools when the user explicitly asks for editor changes. "
+        "Set UEFN_MCP_READ_ONLY=1 on the MCP server to block project-mutating commands. "
+        "The 'execute_python' tool is the most powerful: it runs arbitrary Python code "
+        "inside the editor with full access to the `unreal` module. Use structured tools first.\n\n"
         "IMPORTANT: When creating tkinter UI windows via execute_python, NEVER call tk.Tk(). "
         "Use `root = get_tk_root()` to get the shared root, then `tk.Toplevel(root)` for windows. "
         "Multiple tk.Tk() instances will crash the editor."
@@ -199,6 +243,15 @@ mcp = FastMCP(
 def ping() -> str:
     """Check if the UEFN editor listener is running and responsive."""
     result = _send_command("ping")
+    result["mcp_server"] = _server_settings()
+    return json.dumps(result, indent=2)
+
+
+@mcp.tool()
+def get_listener_status() -> str:
+    """Get listener metrics and MCP server safety settings."""
+    result = _send_command("status")
+    result["mcp_server"] = _server_settings()
     return json.dumps(result, indent=2)
 
 

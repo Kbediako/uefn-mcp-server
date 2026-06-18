@@ -1,20 +1,21 @@
 # UEFN MCP Server
 
-Control [UEFN](https://dev.epicgames.com/documentation/en-us/fortnite/unreal-editor-for-fortnite) (Unreal Editor for Fortnite) from [Claude Code](https://docs.anthropic.com/en/docs/claude-code) via the [Model Context Protocol](https://modelcontextprotocol.io/).
+Control [UEFN](https://dev.epicgames.com/documentation/en-us/fortnite/unreal-editor-for-fortnite) (Unreal Editor for Fortnite) from Codex, Claude Code, or another MCP client via the [Model Context Protocol](https://modelcontextprotocol.io/).
 
 ```
-Claude Code  <--stdio-->  MCP Server (mcp_server.py)  <--HTTP-->  Listener (uefn_listener.py, inside UEFN)
+Codex / Claude Code  <--stdio-->  MCP Server (mcp_server.py)  <--HTTP-->  Listener (uefn_listener.py, inside UEFN)
 ```
 
-- **28 tools**: actors, assets, levels, viewport, project info, editor log, and arbitrary Python execution
+- **29 tools**: actors, assets, levels, viewport, project info, editor log, listener status, and arbitrary Python execution
 - **Zero C++ compilation** — pure Python, works across UEFN versions
 - **Main-thread safe** — all `unreal.*` calls dispatched via editor tick callback
+- **Codex-ready** — includes `config.toml` sample, prompt settings for high-risk tools, and optional read-only mode
 
 ## Quick Start
 
-### 0. Let Claude do the setup
+### 0. Let your MCP client do the setup
 
-Open Claude Code and ask: *"Help me set up UEFN MCP server"* — it will install dependencies, create config files, and walk you through the rest.
+Open Codex or Claude Code and ask: *"Help me set up UEFN MCP server"* — it can install dependencies, create config files, and walk you through the rest.
 
 If you prefer to do it manually, follow steps 1-5 below.
 
@@ -30,7 +31,7 @@ Use **Tools > Execute Python Script** in the UEFN menu bar, then select the `uef
 
 A **status window** will appear showing:
 - **Listener status** — green when running, red when stopped
-- **MCP Server status** — green when Claude Code is connected (heartbeat every 10s)
+- **MCP Server status** — green when the MCP client is connected (heartbeat every 10s)
 - **Port** — editable when listener is stopped
 - **Metrics** — uptime, request count, errors, last command, avg response time
 - **Controls** — Stop / Start / Restart buttons
@@ -45,7 +46,24 @@ On your system (not inside UEFN):
 pip install mcp
 ```
 
-### 4. Configure Claude Code
+### 4. Configure your MCP client
+
+#### Codex
+
+Copy `.codex/config.toml.example` into your user or trusted project Codex config and adjust the checkout path:
+
+```toml
+[mcp_servers.uefn]
+command = "python"
+args = ["D:\\Code\\tools\\uefn-mcp-server\\mcp_server.py"]
+cwd = "D:\\Code\\tools\\uefn-mcp-server"
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+```
+
+See [docs/codex.md](docs/codex.md) for Codex-specific setup, safety settings, and smoke tests.
+
+#### Claude Code
 
 Create `.mcp.json` in your project root (or add to `~/.claude/settings.json`):
 
@@ -60,9 +78,9 @@ Create `.mcp.json` in your project root (or add to `~/.claude/settings.json`):
 }
 ```
 
-### 5. Restart Claude Code
+### 5. Restart your MCP client
 
-Claude Code picks up `.mcp.json` on startup. After restart, you'll have 28 UEFN tools available.
+Codex and Claude Code pick up MCP config on startup. After restart, you'll have 29 UEFN tools available.
 
 ### Try it
 
@@ -88,7 +106,7 @@ UEFN automatically executes `init_unreal.py` on project open.
 
 | Category | Tools |
 |----------|-------|
-| **System** | `ping`, `execute_python`, `get_log`, `get_editor_log`, `shutdown` |
+| **System** | `ping`, `get_listener_status`, `execute_python`, `get_log`, `get_editor_log`, `shutdown` |
 | **Actors** | `get_all_actors`, `get_selected_actors`, `spawn_actor`, `delete_actors`, `set_actor_transform`, `get_actor_properties`, `set_actor_properties`, `select_actors`, `focus_selected` |
 | **Assets** | `list_assets`, `get_asset_info`, `get_selected_assets`, `rename_asset`, `delete_asset`, `duplicate_asset`, `does_asset_exist`, `save_asset`, `search_assets` |
 | **Project** | `get_project_info` |
@@ -168,7 +186,7 @@ Run via **Tools > Execute Python Script** in the UEFN menu bar.
 | Document | Description |
 |----------|-------------|
 | [Setup Guide](docs/setup.md) | Detailed installation and configuration |
-| [Tools Reference](docs/tools_reference.md) | All 28 tools with parameters, examples, and responses |
+| [Tools Reference](docs/tools_reference.md) | All 29 tools with parameters, examples, and responses |
 | [Architecture](docs/architecture.md) | How the two-component system works internally |
 | [Troubleshooting](docs/troubleshooting.md) | Common issues and solutions |
 | [UEFN Python Capabilities](docs/uefn_python_capabilities.md) | Full API capabilities map — 37K types across 30 domains |
@@ -178,7 +196,7 @@ Run via **Tools > Execute Python Script** in the UEFN menu bar.
 - UEFN editor with Python scripting enabled (Project Settings)
 - Python 3.10+ on host system
 - `pip install mcp`
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
+- Codex, [Claude Code](https://docs.anthropic.com/en/docs/claude-code), or another MCP client
 
 ## License
 
