@@ -1,6 +1,6 @@
 # Tools Reference
 
-28 tools organized in 6 categories. Each tool maps 1:1 to a listener command.
+29 tools organized in 6 categories. Each tool maps 1:1 to a listener command.
 
 ---
 
@@ -20,6 +20,30 @@ Check if the UEFN editor listener is running and responsive.
   "port": 8765,
   "timestamp": 1710892800.0,
   "commands": ["ping", "get_log", "execute_python", ...]
+}
+```
+
+---
+
+### `get_listener_status`
+
+Get listener metrics and MCP server safety settings.
+
+**Parameters:** none
+
+**Response:**
+```json
+{
+  "running": true,
+  "version": "0.2.0",
+  "port": 8765,
+  "total_requests": 2,
+  "total_errors": 0,
+  "last_command": "ping",
+  "mcp_server": {
+    "read_only": false,
+    "project_mutating_commands": ["execute_python", "spawn_actor", "..."]
+  }
 }
 ```
 

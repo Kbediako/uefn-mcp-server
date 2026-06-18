@@ -6,8 +6,8 @@ The system consists of two independently running Python processes connected by H
 
 ```
 ┌──────────────┐     stdio      ┌──────────────────┐     HTTP POST      ┌──────────────────────────┐
-│  Claude Code │ ◄────────────► │   MCP Server     │ ◄────────────────► │   UEFN Listener          │
-│  (AI client) │                │                  │   127.0.0.1:8765   │                          │
+│  MCP client  │ ◄────────────► │   MCP Server     │ ◄────────────────► │   UEFN Listener          │
+│ Codex/Claude │                │                  │   127.0.0.1:8765   │                          │
 │              │                │  mcp_server.py   │                    │  uefn_listener.py        │
 └──────────────┘                └──────────────────┘                    └──────────────────────────┘
                                  Python 3.10+                            Python 3.11 (embedded)
@@ -41,7 +41,7 @@ The system consists of two independently running Python processes connected by H
 │  └──────────────────┘          └─────────────────────────┘  │
 │                                                             │
 │  ┌──────────────────────────────────────────────────────┐   │
-│  │              Command Handlers (22)                    │   │
+│  │              Command Handlers                         │   │
 │  │  ping, execute_python, get_all_actors, spawn_actor,  │   │
 │  │  list_assets, get_viewport_camera, ...               │   │
 │  └──────────────────────────────────────────────────────┘   │
@@ -111,7 +111,7 @@ def _cmd_my_command(param1: str, param2: int = 0) -> dict:
 │  │          FastMCP Framework           │  │
 │  │                                      │  │
 │  │  @mcp.tool() decorated functions     │  │
-│  │  22 tools matching listener commands │  │
+│  │  Tools matching listener commands    │  │
 │  └───────────────┬──────────────────────┘  │
 │                  │                          │
 │  ┌───────────────▼──────────────────────┐  │
@@ -126,10 +126,10 @@ def _cmd_my_command(param1: str, param2: int = 0) -> dict:
 ```
 
 Each MCP tool is a thin wrapper:
-1. Accepts typed parameters from Claude Code
-2. Calls `_send_command("command_name", params)`
+1. Accepts typed parameters from the MCP client
+2. Checks local safety settings, then calls `_send_command("command_name", params)`
 3. Formats the result as a human-readable string
-4. Returns to Claude Code
+4. Returns to the MCP client
 
 ### Error handling
 
@@ -138,7 +138,8 @@ Each MCP tool is a thin wrapper:
 | Listener not running | `ConnectionError` with instructions to start it |
 | Command fails in UEFN | `RuntimeError` with error message and Python traceback |
 | Command times out | `TimeoutError` after 30 seconds |
-| Invalid JSON response | Exception propagated to Claude Code |
+| Invalid JSON response | Exception propagated to the MCP client |
+| `UEFN_MCP_READ_ONLY=1` and project-mutating command | `PermissionError` before any HTTP request reaches UEFN |
 
 ## Protocol
 
@@ -196,7 +197,7 @@ def _cmd_my_new_command(param1: str, param2: int = 0) -> dict:
 ```python
 @mcp.tool()
 def my_new_command(param1: str, param2: int = 0) -> str:
-    """Description that Claude reads to decide when to use this tool.
+    """Description that the MCP client reads to decide when to use this tool.
 
     Args:
         param1: What this parameter does.
@@ -209,7 +210,7 @@ def my_new_command(param1: str, param2: int = 0) -> str:
 ### 3. Restart both
 
 - Restart the listener in UEFN: `py -c "import uefn_listener; uefn_listener.restart_listener()"`
-- Restart Claude Code to pick up the new tool
+- Restart the MCP client to pick up the new tool
 
 ## Design Decisions
 

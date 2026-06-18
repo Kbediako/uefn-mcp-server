@@ -4,11 +4,11 @@
 
 - UEFN editor with Python scripting enabled via **Project Settings**
 - Python 3.10+ installed on your system (for the MCP server process)
-- Claude Code CLI installed
+- Codex, Claude Code, or another MCP client installed
 
-## Step 0: Let Claude do the setup
+## Step 0: Let your MCP client do the setup
 
-Open Claude Code and ask: *"Help me set up UEFN MCP server"* — it will install dependencies, create config files, and walk you through the rest.
+Open Codex or Claude Code and ask: *"Help me set up UEFN MCP server"* — it will install dependencies, create config files, and walk you through the rest.
 
 If you prefer to do it manually, follow the steps below.
 
@@ -66,9 +66,26 @@ Verify:
 python -c "from mcp.server.fastmcp import FastMCP; print('OK')"
 ```
 
-## Step 4: Configure Claude Code
+## Step 4: Configure your MCP client
 
-### Option A: Project-level config (recommended)
+### Codex
+
+Copy `.codex/config.toml.example` into `~/.codex/config.toml` or a trusted project's `.codex/config.toml`, then adjust paths.
+
+```toml
+[mcp_servers.uefn]
+command = "python"
+args = ["D:\\Code\\tools\\uefn-mcp-server\\mcp_server.py"]
+cwd = "D:\\Code\\tools\\uefn-mcp-server"
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+```
+
+See [Codex Setup](codex.md) for prompt settings and read-only mode.
+
+### Claude Code
+
+#### Option A: Project-level config (recommended)
 
 Create `.mcp.json` in your project root:
 
@@ -83,7 +100,7 @@ Create `.mcp.json` in your project root:
 }
 ```
 
-### Option B: Global config
+#### Option B: Global config
 
 Add to `~/.claude/settings.json` under `mcpServers`:
 
@@ -127,9 +144,9 @@ Or via environment variable:
 }
 ```
 
-## Step 5: Restart Claude Code
+## Step 5: Restart your MCP client
 
-Claude Code reads `.mcp.json` on startup. Start a new session:
+MCP clients read config on startup. Start a new session:
 
 ```bash
 claude
@@ -154,7 +171,7 @@ Status indicators:
 
 Running `uefn_listener.py` again via **Tools > Execute Python Script** is safe — it will cleanly replace the previous listener and open a new status window.
 
-### Check status from Claude Code
+### Check status from the MCP client
 
 Use the `ping` tool, or ask: *"Is the UEFN listener running?"*
 

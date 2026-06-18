@@ -1,0 +1,48 @@
+# Copy this to either:
+# - %USERPROFILE%\.codex\config.toml for a user-level MCP server, or
+# - <trusted-project>\.codex\config.toml for a project-scoped MCP server.
+#
+# Restart Codex after changing MCP configuration.
+
+[mcp_servers.uefn]
+command = "D:\\Code\\tools\\uefn-mcp-server\\.venv\\Scripts\\python.exe"
+args = ["D:\\Code\\tools\\uefn-mcp-server\\mcp_server.py"]
+cwd = "D:\\Code\\tools\\uefn-mcp-server"
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+default_tools_approval_mode = "auto"
+
+[mcp_servers.uefn.env]
+UEFN_MCP_PORT = "8765"
+# Set to "1" for discovery-only sessions. This blocks project-mutating tools.
+# UEFN_MCP_READ_ONLY = "1"
+
+[mcp_servers.uefn.tools.execute_python]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.spawn_actor]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.delete_actors]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.set_actor_transform]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.set_actor_properties]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.rename_asset]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.delete_asset]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.duplicate_asset]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.save_asset]
+approval_mode = "approve"
+
+[mcp_servers.uefn.tools.save_current_level]
+approval_mode = "approve"
